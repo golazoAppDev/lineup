@@ -98,7 +98,7 @@ A typical investigation took about 210 replays, 150,000 tokens and 8 minutes. Th
 - It explains one model call. If an earlier call went wrong first, investigate that one.
 - It looks for single causes and pairs, not for groups of three or more.
 - Inputs that were scrubbed or truncated before they reached Sentry are replayed that way.
-- The benchmark numbers come from local copies of the spans. The query for reading a trace back was checked against live Sentry: model inputs came back unchanged.
+- The benchmark numbers come from local copies of the spans. Reading traces back was tested on live Sentry with two traces of the sample agent: all six model calls matched the local copies, and a full `run --trace` on one of them reached the same verdict as the benchmark.
 - With the OpenAI integration of `@sentry/node` 11.29, Sentry kept the text of an answer and lost the tool calls next to it. Lineup recovers them from the tool spans, so trace your tools too. `src/telemetry.ts` shows how to send both.
 
 ## Related work
