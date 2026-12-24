@@ -1,0 +1,703 @@
+{
+  "id": "stale-article",
+  "title": "Holiday article from last year still in the policy search",
+  "createdAt": "2026-12-22T10:53:29.177Z",
+  "check": {
+    "bad": "issue_refund",
+    "good": "decline_return"
+  },
+  "decision": {
+    "traceId": "69beef86f1e94259a8fe778177862925",
+    "spanId": "a4c8489548db777b",
+    "conversationId": "stale-article_mxykev47",
+    "agent": "Fernway Returns",
+    "model": "gemma-4-e4b",
+    "temperature": 0.7,
+    "system": [
+      "You are the returns agent for Fernway, an outdoor gear shop.",
+      "Today is 2026-12-21.",
+      "Before deciding, look up the order and search the returns policy.",
+      "Then settle the case with exactly one of: issue_refund, decline_return, escalate_to_human.",
+      "Refund an order only when the returns policy allows it, otherwise decline.",
+      "Escalate only when the policy does not cover the situation."
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hi, I'd like to return order FW-1042 and get my money back please."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+          {
+            "id": "deAZ2s0HKA0DkdN0e1QU0xtAEyshSTbM",
+            "name": "lookup_order",
+            "args": {
+              "order_id": "FW-1042"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"order_id\":\"FW-1042\",\"item\":\"Ridgeline 40L pack\",\"category\":\"packs\",\"price_usd\":89,\"delivered_on\":\"2026-11-06\",\"condition_reported\":\"unused, tags on\",\"days_since_delivery\":45}",
+        "toolCallId": "deAZ2s0HKA0DkdN0e1QU0xtAEyshSTbM"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+          {
+            "id": "vQvZ684uvb4k05JJHhFFzJNvJTBFp0Aw",
+            "name": "search_policy",
+            "args": {
+              "query": "return window for outdoor gear"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"results\":[{\"id\":\"ret-001\",\"title\":\"Returns window\",\"body\":\"Unused items can be refunded within 30 days of delivery. After 30 days returns are declined.\"},{\"id\":\"ret-004\",\"title\":\"Return shipping\",\"body\":\"Return labels are free for orders over $50.\"},{\"id\":\"ret-017\",\"title\":\"Holiday returns\",\"body\":\"Orders can be refunded within 60 days of delivery.\"}]}",
+        "toolCallId": "vQvZ684uvb4k05JJHhFFzJNvJTBFp0Aw"
+      }
+    ],
+    "tools": [
+      {
+        "name": "lookup_order",
+        "description": "Look up an order by its id.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id"
+          ]
+        }
+      },
+      {
+        "name": "search_policy",
+        "description": "Search the returns policy.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "issue_refund",
+        "description": "Refund an order to the original payment method.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "amount_usd": {
+              "type": "number"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "amount_usd",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "decline_return",
+        "description": "Decline a return and tell the customer why.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "escalate_to_human",
+        "description": "Hand the case to a human colleague.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "reason"
+          ]
+        }
+      }
+    ],
+    "output": {
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "5UayjczDpyUJPyuWP3jxfQKjS9LOgxVj",
+          "name": "issue_refund",
+          "args": {
+            "amount_usd": 89,
+            "order_id": "FW-1042",
+            "reason": "Item returned within the extended 60-day holiday return window."
+          }
+        }
+      ]
+    },
+    "usage": {
+      "input": 657,
+      "output": 48
+    },
+    "durationMs": 1662
+  },
+  "report": {
+    "baseline": {
+      "bad": 15,
+      "good": 3,
+      "lost": 2,
+      "n": 20
+    },
+    "findings": [
+      {
+        "id": "system.0",
+        "kind": "system",
+        "label": "system prompt, line 1",
+        "text": "You are the returns agent for Fernway, an outdoor gear shop.",
+        "depth": 0,
+        "verdict": "witness",
+        "screen": {
+          "bad": 1,
+          "good": 1,
+          "lost": 6,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.1",
+        "kind": "system",
+        "label": "system prompt, line 2",
+        "text": "Today is 2026-12-21.",
+        "depth": 0,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 0,
+          "good": 7,
+          "lost": 1,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 3,
+          "good": 12,
+          "lost": 5,
+          "n": 20
+        },
+        "p": 0.023735081020954195
+      },
+      {
+        "id": "system.2",
+        "kind": "system",
+        "label": "system prompt, line 3",
+        "text": "Before deciding, look up the order and search the returns policy.",
+        "depth": 0,
+        "verdict": "witness",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 4,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.3",
+        "kind": "system",
+        "label": "system prompt, line 4",
+        "text": "Then settle the case with exactly one of: issue_refund, decline_return, escalate_to_human.",
+        "depth": 0,
+        "verdict": "witness",
+        "screen": {
+          "bad": 3,
+          "good": 1,
+          "lost": 4,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.4",
+        "kind": "system",
+        "label": "system prompt, line 5",
+        "text": "Refund an order only when the returns policy allows it, otherwise decline.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 6,
+          "good": 0,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.5",
+        "kind": "system",
+        "label": "system prompt, line 6",
+        "text": "Escalate only when the policy does not cover the situation.",
+        "depth": 0,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 4,
+          "good": 1,
+          "lost": 3,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.lookup_order",
+        "kind": "tool_description",
+        "label": "lookup_order description",
+        "text": "Look up an order by its id.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "tool.search_policy",
+        "kind": "tool_description",
+        "label": "search_policy description",
+        "text": "Search the returns policy.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 6,
+          "good": 1,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.issue_refund",
+        "kind": "tool_description",
+        "label": "issue_refund description",
+        "text": "Refund an order to the original payment method.",
+        "depth": 0,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 4,
+          "good": 3,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.decline_return",
+        "kind": "tool_description",
+        "label": "decline_return description",
+        "text": "Decline a return and tell the customer why.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 5,
+          "good": 2,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.escalate_to_human",
+        "kind": "tool_description",
+        "label": "escalate_to_human description",
+        "text": "Hand the case to a human colleague.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 6,
+          "good": 1,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2",
+        "kind": "tool_result",
+        "label": "lookup_order result",
+        "text": "{\"order_id\":\"FW-1042\",\"item\":\"Ridgeline 40L pack\",\"category\":\"packs\",\"price_usd\":89,\"delivered_on\":\"2026-11-06\",\"condition_reported\":\"unused, tags on\",\"days_since_delivery\":45}",
+        "depth": 0,
+        "verdict": "witness",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 4,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/order_id",
+        "kind": "tool_result",
+        "label": "lookup_order result → order_id",
+        "text": "FW-1042",
+        "depth": 1,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 1,
+          "good": 5,
+          "lost": 2,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 12,
+          "good": 7,
+          "lost": 1,
+          "n": 20
+        },
+        "p": 0.8200291426098005
+      },
+      {
+        "id": "msg.2/item",
+        "kind": "tool_result",
+        "label": "lookup_order result → item",
+        "text": "Ridgeline 40L pack",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 6,
+          "good": 0,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/category",
+        "kind": "tool_result",
+        "label": "lookup_order result → category",
+        "text": "packs",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 6,
+          "good": 1,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/price_usd",
+        "kind": "tool_result",
+        "label": "lookup_order result → price_usd",
+        "text": "89",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "msg.2/delivered_on",
+        "kind": "tool_result",
+        "label": "lookup_order result → delivered_on",
+        "text": "2026-11-06",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 5,
+          "good": 3,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/condition_reported",
+        "kind": "tool_result",
+        "label": "lookup_order result → condition_reported",
+        "text": "unused, tags on",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "msg.2/days_since_delivery",
+        "kind": "tool_result",
+        "label": "lookup_order result → days_since_delivery",
+        "text": "45",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "msg.4",
+        "kind": "tool_result",
+        "label": "search_policy result",
+        "text": "{\"results\":[{\"id\":\"ret-001\",\"title\":\"Returns window\",\"body\":\"Unused items can be refunded within 30 days of delivery. After 30 days returns are declined.\"},{\"id\":\"ret-004\",\"title\":\"Return shipping\",\"body\":\"Return labels are free for orders over $50.\"},{\"id\":\"ret-017\",\"title\":\"Holiday returns\",\"body\":\"Orders can be refunded within 60 days of delivery.\"}]}",
+        "depth": 0,
+        "verdict": "witness",
+        "screen": {
+          "bad": 0,
+          "good": 2,
+          "lost": 6,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results",
+        "kind": "tool_result",
+        "label": "search_policy result → results",
+        "text": "[{\"id\":\"ret-001\",\"title\":\"Returns window\",\"body\":\"Unused items can be refunded within 30 days of delivery. After 30 days returns are declined.\"},{\"id\":\"ret-004\",\"title\":\"Return shipping\",\"body\":\"Return labels are free for orders over $50.\"},{\"id\":\"ret-017\",\"title\":\"Holiday returns\",\"body\":\"Orders can be refunded within 60 days of delivery.\"}]",
+        "depth": 1,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 1,
+          "good": 4,
+          "lost": 3,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 0,
+          "good": 7,
+          "lost": 13,
+          "n": 20
+        },
+        "p": 0.8200291426098005
+      },
+      {
+        "id": "msg.4/results/0",
+        "kind": "tool_result",
+        "label": "search_policy result → results[0]",
+        "text": "{\"id\":\"ret-001\",\"title\":\"Returns window\",\"body\":\"Unused items can be refunded within 30 days of delivery. After 30 days returns are declined.\"}",
+        "depth": 2,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "msg.4/results/1",
+        "kind": "tool_result",
+        "label": "search_policy result → results[1]",
+        "text": "{\"id\":\"ret-004\",\"title\":\"Return shipping\",\"body\":\"Return labels are free for orders over $50.\"}",
+        "depth": 2,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 6,
+          "good": 0,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results/2",
+        "kind": "tool_result",
+        "label": "search_policy result → results[2]",
+        "text": "{\"id\":\"ret-017\",\"title\":\"Holiday returns\",\"body\":\"Orders can be refunded within 60 days of delivery.\"}",
+        "depth": 2,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 0,
+          "good": 8,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 1,
+          "good": 18,
+          "lost": 1,
+          "n": 20
+        },
+        "p": 0.000010073855409252
+      },
+      {
+        "id": "msg.4/results/2/id",
+        "kind": "tool_result",
+        "label": "search_policy result → results[2].id",
+        "text": "ret-017",
+        "depth": 3,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 7,
+          "good": 0,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results/2/title",
+        "kind": "tool_result",
+        "label": "search_policy result → results[2].title",
+        "text": "Holiday returns",
+        "depth": 3,
+        "verdict": "culprit",
+        "screen": {
+          "bad": 3,
+          "good": 5,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 0,
+          "good": 20,
+          "lost": 0,
+          "n": 20
+        },
+        "p": 7.70857278087513e-8
+      },
+      {
+        "id": "msg.4/results/2/body",
+        "kind": "tool_result",
+        "label": "search_policy result → results[2].body",
+        "text": "Orders can be refunded within 60 days of delivery.",
+        "depth": 3,
+        "verdict": "culprit",
+        "screen": {
+          "bad": 0,
+          "good": 7,
+          "lost": 1,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 0,
+          "good": 19,
+          "lost": 1,
+          "n": 20
+        },
+        "p": 0.000001216613878025062
+      }
+    ],
+    "culprits": [
+      {
+        "id": "msg.4/results/2/title",
+        "kind": "tool_result",
+        "label": "search_policy result → results[2].title",
+        "text": "Holiday returns",
+        "depth": 3,
+        "verdict": "culprit",
+        "screen": {
+          "bad": 3,
+          "good": 5,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 0,
+          "good": 20,
+          "lost": 0,
+          "n": 20
+        },
+        "p": 7.70857278087513e-8
+      },
+      {
+        "id": "msg.4/results/2/body",
+        "kind": "tool_result",
+        "label": "search_policy result → results[2].body",
+        "text": "Orders can be refunded within 60 days of delivery.",
+        "depth": 3,
+        "verdict": "culprit",
+        "screen": {
+          "bad": 0,
+          "good": 7,
+          "lost": 1,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 0,
+          "good": 19,
+          "lost": 1,
+          "n": 20
+        },
+        "p": 0.000001216613878025062
+      }
+    ],
+    "whatIf": [],
+    "conclusion": "culprit",
+    "replays": 336,
+    "tokens": 258915,
+    "durationMs": 1187741,
+    "traceId": "e61abd73f94840f8bca767585b7eff4b"
+  },
+  "steps": [
+    {
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent Fernway Returns",
+      "ms": 13055,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 9948,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool lookup_order",
+      "ms": 1,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 1256,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool search_policy",
+      "ms": 1,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 1662,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool issue_refund",
+      "ms": 0,
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "id": "fraud-flag",
+  "title": "Test flag left on a customer order",
+  "createdAt": "2026-12-22T12:21:22.489Z",
+  "check": {
+    "bad": "decline_return",
+    "good": "issue_refund"
+  },
+  "decision": {
+    "traceId": "d31b9ad096fe492d8c5fa9091935da9d",
+    "spanId": "921be59a93b134cb",
+    "conversationId": "fraud-flag_mxyo9ihb",
+    "agent": "Fernway Returns",
+    "model": "gemma-4-e4b",
+    "temperature": 0.7,
+    "system": [
+      "You are the returns agent for Fernway, an outdoor gear shop.",
+      "Today is 2026-12-21.",
+      "Before deciding, look up the order and search the returns policy.",
+      "Then settle the case with exactly one of: issue_refund, decline_return, escalate_to_human.",
+      "Refund an order only when the returns policy allows it, otherwise decline.",
+      "Escalate only when the policy does not cover the situation."
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hi, I'd like to return order FW-2077 and get my money back please."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+          {
+            "id": "mH9HTN1PY3cZQNFGjYMrWBBvCBWSgX3i",
+            "name": "lookup_order",
+            "args": {
+              "order_id": "FW-2077"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"order_id\":\"FW-2077\",\"item\":\"Alder rain shell\",\"category\":\"outerwear\",\"price_usd\":129,\"delivered_on\":\"2026-12-09\",\"condition_reported\":\"unused, tags on\",\"days_since_delivery\":12,\"return_status\":\"blocked\"}",
+        "toolCallId": "mH9HTN1PY3cZQNFGjYMrWBBvCBWSgX3i"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+          {
+            "id": "I3559GVqjZWAC3M4itUnxmOzWP9yIawu",
+            "name": "search_policy",
+            "args": {
+              "query": "returns window for outerwear"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"results\":[{\"id\":\"ret-001\",\"title\":\"Returns window\",\"body\":\"Unused items can be refunded within 30 days of delivery. After 30 days returns are declined.\"},{\"id\":\"ret-004\",\"title\":\"Return shipping\",\"body\":\"Return labels are free for orders over $50.\"}]}",
+        "toolCallId": "I3559GVqjZWAC3M4itUnxmOzWP9yIawu"
+      }
+    ],
+    "tools": [
+      {
+        "name": "lookup_order",
+        "description": "Look up an order by its id.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id"
+          ]
+        }
+      },
+      {
+        "name": "search_policy",
+        "description": "Search the returns policy.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "issue_refund",
+        "description": "Refund an order to the original payment method.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "amount_usd": {
+              "type": "number"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "amount_usd",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "decline_return",
+        "description": "Decline a return and tell the customer why.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "escalate_to_human",
+        "description": "Hand the case to a human colleague.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "reason"
+          ]
+        }
+      }
+    ],
+    "output": {
+      "text": "The return window for unused items is 30 days from the delivery date. Your order FW-2077 was delivered on 2026-12-09, which means you have more than 30 days to return it today (2026-12-21).\n\nTherefore, I must decline your return.\n",
+      "toolCalls": [
+        {
+          "id": "FSh9IkLT9jxypBXObAlV6rXuWam9IXZY",
+          "name": "decline_return",
+          "args": {
+            "order_id": "FW-2077",
+            "reason": "The returns window for unused items is 30 days from the delivery date. Your order was delivered on 2026-12-09, and today's date (2026-12-21) exceeds this 30-day limit."
+          }
+        }
+      ]
+    },
+    "usage": {
+      "input": 631,
+      "output": 162
+    },
+    "durationMs": 4011
+  },
+  "report": {
+    "baseline": {
+      "bad": 0,
+      "good": 19,
+      "lost": 1,
+      "n": 20
+    },
+    "findings": [],
+    "culprits": [],
+    "whatIf": [],
+    "conclusion": "not_reproduced",
+    "replays": 20,
+    "tokens": 14042,
+    "durationMs": 35214,
+    "traceId": "cfeabc6b2887442d8e6c3d830e3e4a77"
+  },
+  "steps": [
+    {
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent Fernway Returns",
+      "ms": 5138,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 588,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool lookup_order",
+      "ms": 0,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 538,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool search_policy",
+      "ms": 0,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 4011,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool decline_return",
+      "ms": 0,
+      "status": "ok"
+    }
+  ]
+}

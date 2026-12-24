@@ -1,0 +1,30 @@
+{
+  "name": "lineup-agents",
+  "version": "0.1.0",
+  "description": "Suspect spans for AI agents. Takes a failed agent run from Sentry Agent Tracing and proves which step caused it.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=24" },
+  "bin": { "lineup": "bin/lineup.js" },
+  "scripts": {
+    "lineup": "node bin/lineup.js",
+    "agent": "node bin/lineup.js agent",
+    "demo": "node bin/lineup.js demo",
+    "bench": "node bin/lineup.js bench",
+    "serve": "node bin/lineup.js serve",
+    "build:site": "node scripts/build-site.mjs",
+    "record:demo": "node scripts/record-demo.mjs",
+    "images": "node scripts/images.mjs",
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sentry/node": "^11.29.0",
+    "openai": "^7.80.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "playwright": "^1.50.0",
+    "typescript": "^5.9.0"
+  }
+}

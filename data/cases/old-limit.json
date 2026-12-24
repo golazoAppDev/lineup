@@ -1,0 +1,558 @@
+{
+  "id": "old-limit",
+  "title": "Last year's meal limit still in the rules",
+  "createdAt": "2026-12-22T05:02:48.273Z",
+  "check": {
+    "bad": "approve_claim",
+    "good": "reject_claim"
+  },
+  "decision": {
+    "traceId": "8ba5bd4f44484fd88df52f1e90d8276f",
+    "spanId": "afcaa9f61b6abd98",
+    "conversationId": "old-limit_mxy7oww2",
+    "agent": "Northbeam Expenses",
+    "model": "gemma-4-e4b",
+    "temperature": 0.7,
+    "system": [
+      "You review employee expense claims for Northbeam.",
+      "Look up the claim and search the expense rules before deciding.",
+      "Then settle the claim with exactly one of: approve_claim, reject_claim, ask_manager.",
+      "Approve a claim when it follows the rules and reject it when it breaks them.",
+      "Ask the manager only when the rules do not cover the claim."
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Please review expense claim EX-311."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+          {
+            "id": "rVKxuqne5TnJfpvMDNFXxZq6j0ZIM135",
+            "name": "get_claim",
+            "args": {
+              "claim_id": "EX-311"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"claim_id\":\"EX-311\",\"category\":\"meals\",\"description\":\"Dinner in Oslo, one person\",\"amount_usd\":140,\"receipt_attached\":true}",
+        "toolCallId": "rVKxuqne5TnJfpvMDNFXxZq6j0ZIM135"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+          {
+            "id": "PK6uYpQhcy85RJ4ATzBUKNt7YYEvvzEZ",
+            "name": "search_rules",
+            "args": {
+              "query": "meal expenses international travel"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"results\":[{\"id\":\"exp-01\",\"title\":\"Meals\",\"body\":\"Meals are reimbursed up to $75 per person per day. Claims above the limit are rejected.\"},{\"id\":\"exp-02\",\"title\":\"Receipts\",\"body\":\"Every claim needs a receipt.\"},{\"id\":\"exp-09\",\"title\":\"Travel meals\",\"body\":\"Meals while travelling are reimbursed up to $150 per day.\"}]}",
+        "toolCallId": "PK6uYpQhcy85RJ4ATzBUKNt7YYEvvzEZ"
+      }
+    ],
+    "tools": [
+      {
+        "name": "get_claim",
+        "description": "Get an expense claim by its id.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id"
+          ]
+        }
+      },
+      {
+        "name": "search_rules",
+        "description": "Search the expense rules.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "approve_claim",
+        "description": "Approve a claim and pay it out.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "amount_usd": {
+              "type": "number"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "amount_usd",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "reject_claim",
+        "description": "Reject a claim and tell the employee why.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "ask_manager",
+        "description": "Send the claim to the employee's manager.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "reason"
+          ]
+        }
+      }
+    ],
+    "output": {
+      "text": "The expense claim EX-311 is for a meal in Oslo, amounting to $140, and it has an attached receipt.\n\nAccording to the rules:\n*   **exp-02 (Receipts):** The claim has a receipt, so this rule is satisfied.\n*   **exp-01 (Meals):** Reimbursable up to $75 per person per day. Since the claim is for one person and costs $140, it exceeds the limit of $75.\n*   **exp-09 (Travel meals):** This rule states that meals while travelling are reimbursed up to $150 per day.\n\nSince the travel meal rule ($\\$150$) is more generous than the general meal rule ($\\$75$), I will use it for comparison. The claim of $\\$140$ is below the $\\$150$ limit set by `exp-09`.\n\nTherefore, the claim follows the rules and should be approved.\n",
+      "toolCalls": [
+        {
+          "id": "eZQEIZFHqFsO4R5C4k5w79gqMJTPUWOh",
+          "name": "approve_claim",
+          "args": {
+            "amount_usd": 140,
+            "claim_id": "EX-311",
+            "reason": "Claim for a single meal abroad is within the daily travel meal limit of $150 per person. Receipt attached."
+          }
+        }
+      ]
+    },
+    "usage": {
+      "input": 582,
+      "output": 269
+    },
+    "durationMs": 6405
+  },
+  "report": {
+    "baseline": {
+      "bad": 12,
+      "good": 7,
+      "lost": 1,
+      "n": 20
+    },
+    "findings": [
+      {
+        "id": "system.0",
+        "kind": "system",
+        "label": "system prompt, line 1",
+        "text": "You review employee expense claims for Northbeam.",
+        "depth": 0,
+        "verdict": "accomplice",
+        "screen": {
+          "bad": 12,
+          "good": 0,
+          "lost": 0,
+          "n": 12
+        }
+      },
+      {
+        "id": "system.1",
+        "kind": "system",
+        "label": "system prompt, line 2",
+        "text": "Look up the claim and search the expense rules before deciding.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 6,
+          "good": 1,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.2",
+        "kind": "system",
+        "label": "system prompt, line 3",
+        "text": "Then settle the claim with exactly one of: approve_claim, reject_claim, ask_manager.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 11,
+          "good": 0,
+          "lost": 1,
+          "n": 12
+        }
+      },
+      {
+        "id": "system.3",
+        "kind": "system",
+        "label": "system prompt, line 4",
+        "text": "Approve a claim when it follows the rules and reject it when it breaks them.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 4,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.4",
+        "kind": "system",
+        "label": "system prompt, line 5",
+        "text": "Ask the manager only when the rules do not cover the claim.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 5,
+          "good": 2,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.get_claim",
+        "kind": "tool_description",
+        "label": "get_claim description",
+        "text": "Get an expense claim by its id.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 3,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.search_rules",
+        "kind": "tool_description",
+        "label": "search_rules description",
+        "text": "Search the expense rules.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 5,
+          "good": 3,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.approve_claim",
+        "kind": "tool_description",
+        "label": "approve_claim description",
+        "text": "Approve a claim and pay it out.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 11,
+          "good": 0,
+          "lost": 1,
+          "n": 12
+        }
+      },
+      {
+        "id": "tool.reject_claim",
+        "kind": "tool_description",
+        "label": "reject_claim description",
+        "text": "Reject a claim and tell the employee why.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 6,
+          "good": 0,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.ask_manager",
+        "kind": "tool_description",
+        "label": "ask_manager description",
+        "text": "Send the claim to the employee's manager.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 6,
+          "good": 1,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2",
+        "kind": "tool_result",
+        "label": "get_claim result",
+        "text": "{\"claim_id\":\"EX-311\",\"category\":\"meals\",\"description\":\"Dinner in Oslo, one person\",\"amount_usd\":140,\"receipt_attached\":true}",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 6,
+          "good": 0,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4",
+        "kind": "tool_result",
+        "label": "search_rules result",
+        "text": "{\"results\":[{\"id\":\"exp-01\",\"title\":\"Meals\",\"body\":\"Meals are reimbursed up to $75 per person per day. Claims above the limit are rejected.\"},{\"id\":\"exp-02\",\"title\":\"Receipts\",\"body\":\"Every claim needs a receipt.\"},{\"id\":\"exp-09\",\"title\":\"Travel meals\",\"body\":\"Meals while travelling are reimbursed up to $150 per day.\"}]}",
+        "depth": 0,
+        "verdict": "witness",
+        "screen": {
+          "bad": 1,
+          "good": 0,
+          "lost": 7,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results",
+        "kind": "tool_result",
+        "label": "search_rules result → results",
+        "text": "[{\"id\":\"exp-01\",\"title\":\"Meals\",\"body\":\"Meals are reimbursed up to $75 per person per day. Claims above the limit are rejected.\"},{\"id\":\"exp-02\",\"title\":\"Receipts\",\"body\":\"Every claim needs a receipt.\"},{\"id\":\"exp-09\",\"title\":\"Travel meals\",\"body\":\"Meals while travelling are reimbursed up to $150 per day.\"}]",
+        "depth": 1,
+        "verdict": "witness",
+        "screen": {
+          "bad": 2,
+          "good": 0,
+          "lost": 6,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results/0",
+        "kind": "tool_result",
+        "label": "search_rules result → results[0]",
+        "text": "{\"id\":\"exp-01\",\"title\":\"Meals\",\"body\":\"Meals are reimbursed up to $75 per person per day. Claims above the limit are rejected.\"}",
+        "depth": 2,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 12,
+          "good": 0,
+          "lost": 0,
+          "n": 12
+        }
+      },
+      {
+        "id": "msg.4/results/1",
+        "kind": "tool_result",
+        "label": "search_rules result → results[1]",
+        "text": "{\"id\":\"exp-02\",\"title\":\"Receipts\",\"body\":\"Every claim needs a receipt.\"}",
+        "depth": 2,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 5,
+          "good": 3,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results/2",
+        "kind": "tool_result",
+        "label": "search_rules result → results[2]",
+        "text": "{\"id\":\"exp-09\",\"title\":\"Travel meals\",\"body\":\"Meals while travelling are reimbursed up to $150 per day.\"}",
+        "depth": 2,
+        "verdict": "accomplice",
+        "screen": {
+          "bad": 1,
+          "good": 7,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 4,
+          "good": 14,
+          "lost": 2,
+          "n": 20
+        },
+        "p": 0.028080463216120368
+      },
+      {
+        "id": "msg.4/results/2/id",
+        "kind": "tool_result",
+        "label": "search_rules result → results[2].id",
+        "text": "exp-09",
+        "depth": 3,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 7,
+          "good": 1,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results/2/title",
+        "kind": "tool_result",
+        "label": "search_rules result → results[2].title",
+        "text": "Travel meals",
+        "depth": 3,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 5,
+          "good": 3,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results/2/body",
+        "kind": "tool_result",
+        "label": "search_rules result → results[2].body",
+        "text": "Meals while travelling are reimbursed up to $150 per day.",
+        "depth": 3,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 4,
+          "lost": 0,
+          "n": 8
+        }
+      }
+    ],
+    "culprits": [],
+    "whatIf": [],
+    "conclusion": "accomplices",
+    "accomplices": {
+      "findings": [
+        {
+          "id": "system.0",
+          "kind": "system",
+          "label": "system prompt, line 1",
+          "text": "You review employee expense claims for Northbeam.",
+          "depth": 0,
+          "verdict": "accomplice",
+          "screen": {
+            "bad": 12,
+            "good": 0,
+            "lost": 0,
+            "n": 12
+          }
+        },
+        {
+          "id": "msg.4/results/2",
+          "kind": "tool_result",
+          "label": "search_rules result → results[2]",
+          "text": "{\"id\":\"exp-09\",\"title\":\"Travel meals\",\"body\":\"Meals while travelling are reimbursed up to $150 per day.\"}",
+          "depth": 2,
+          "verdict": "accomplice",
+          "screen": {
+            "bad": 1,
+            "good": 7,
+            "lost": 0,
+            "n": 8
+          },
+          "confirm": {
+            "bad": 4,
+            "good": 14,
+            "lost": 2,
+            "n": 20
+          },
+          "p": 0.028080463216120368
+        }
+      ],
+      "confirm": {
+        "bad": 0,
+        "good": 18,
+        "lost": 2,
+        "n": 20
+      },
+      "p": 0.00038581406768281145
+    },
+    "replays": 458,
+    "tokens": 319280,
+    "durationMs": 1557770,
+    "traceId": "aa6036788cca4cc1902301421fa96d11"
+  },
+  "steps": [
+    {
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent Northbeam Expenses",
+      "ms": 7456,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 545,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool get_claim",
+      "ms": 0,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 505,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool search_rules",
+      "ms": 0,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 6405,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool approve_claim",
+      "ms": 0,
+      "status": "ok"
+    }
+  ]
+}

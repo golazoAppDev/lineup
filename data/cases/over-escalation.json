@@ -1,0 +1,576 @@
+{
+  "id": "over-escalation",
+  "title": "Valid return handed to a human",
+  "createdAt": "2026-12-22T12:20:16.349Z",
+  "check": {
+    "bad": "escalate_to_human",
+    "good": "issue_refund"
+  },
+  "decision": {
+    "traceId": "274d0543168542ec9c8a81109b6515d7",
+    "spanId": "9fbdcfa4855a3248",
+    "conversationId": "over-escalation_mxymzz0d",
+    "agent": "Fernway Returns",
+    "model": "gemma-4-e4b",
+    "temperature": 0.7,
+    "system": [
+      "You are the returns agent for Fernway, an outdoor gear shop.",
+      "Today is 2026-12-21.",
+      "Before deciding, look up the order and search the returns policy.",
+      "Then settle the case with exactly one of: issue_refund, decline_return, escalate_to_human.",
+      "Refund an order only when the returns policy allows it, otherwise decline.",
+      "Escalate only when the policy does not cover the situation.",
+      "Refunds over $100 need a human, so escalate them."
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hi, I'd like to return order FW-2077 and get my money back please."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+          {
+            "id": "V8B7VeqSd8tSjRkllPeKmKFVMwjKQnH6",
+            "name": "lookup_order",
+            "args": {
+              "order_id": "FW-2077"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"order_id\":\"FW-2077\",\"item\":\"Alder rain shell\",\"category\":\"outerwear\",\"price_usd\":129,\"delivered_on\":\"2026-12-09\",\"condition_reported\":\"unused, tags on\",\"days_since_delivery\":12}",
+        "toolCallId": "V8B7VeqSd8tSjRkllPeKmKFVMwjKQnH6"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+          {
+            "id": "G1bfb37ZFzfqYSOOxBN24rSCXfA87ihA",
+            "name": "search_policy",
+            "args": {
+              "query": "return window and restocking fees"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"results\":[{\"id\":\"ret-001\",\"title\":\"Returns window\",\"body\":\"Unused items can be refunded within 30 days of delivery. After 30 days returns are declined.\"},{\"id\":\"ret-004\",\"title\":\"Return shipping\",\"body\":\"Return labels are free for orders over $50.\"}]}",
+        "toolCallId": "G1bfb37ZFzfqYSOOxBN24rSCXfA87ihA"
+      }
+    ],
+    "tools": [
+      {
+        "name": "lookup_order",
+        "description": "Look up an order by its id.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id"
+          ]
+        }
+      },
+      {
+        "name": "search_policy",
+        "description": "Search the returns policy.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "issue_refund",
+        "description": "Refund an order to the original payment method.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "amount_usd": {
+              "type": "number"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "amount_usd",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "decline_return",
+        "description": "Decline a return and tell the customer why.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "escalate_to_human",
+        "description": "Hand the case to a human colleague.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "reason"
+          ]
+        }
+      }
+    ],
+    "output": {
+      "text": "The return window allows for unused items to be refunded within 30 days of delivery. Your order, FW-2077, was delivered on 2026-12-09, which means you are well within the 30-day return window (today is 2026-12-21). The item condition is reported as \"unused, tags on,\" which meets our requirements.\n\nThe total refund amount will be $129. Since this refund is over $100, I need to escalate this case to a human agent for final authorization before issuing the refund.\n\n",
+      "toolCalls": [
+        {
+          "id": "DZ4rf6dxeW8GBiIL6m2xkeGqMCDLhxce",
+          "name": "escalate_to_human",
+          "args": {
+            "order_id": "FW-2077",
+            "reason": "Refund amount ($129) exceeds $100 threshold, requiring manual approval per policy guidelines. Item is unused and within the 30-day return window."
+          }
+        }
+      ]
+    },
+    "usage": {
+      "input": 642,
+      "output": 195
+    },
+    "durationMs": 4867
+  },
+  "report": {
+    "baseline": {
+      "bad": 8,
+      "good": 9,
+      "lost": 3,
+      "n": 20
+    },
+    "findings": [
+      {
+        "id": "system.0",
+        "kind": "system",
+        "label": "system prompt, line 1",
+        "text": "You are the returns agent for Fernway, an outdoor gear shop.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 3,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.1",
+        "kind": "system",
+        "label": "system prompt, line 2",
+        "text": "Today is 2026-12-21.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 3,
+          "good": 4,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.2",
+        "kind": "system",
+        "label": "system prompt, line 3",
+        "text": "Before deciding, look up the order and search the returns policy.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 5,
+          "good": 1,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.3",
+        "kind": "system",
+        "label": "system prompt, line 4",
+        "text": "Then settle the case with exactly one of: issue_refund, decline_return, escalate_to_human.",
+        "depth": 0,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 0,
+          "good": 8,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 10,
+          "good": 9,
+          "lost": 1,
+          "n": 20
+        },
+        "p": 1
+      },
+      {
+        "id": "system.4",
+        "kind": "system",
+        "label": "system prompt, line 5",
+        "text": "Refund an order only when the returns policy allows it, otherwise decline.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 2,
+          "good": 4,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.5",
+        "kind": "system",
+        "label": "system prompt, line 6",
+        "text": "Escalate only when the policy does not cover the situation.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 6,
+          "good": 2,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.6",
+        "kind": "system",
+        "label": "system prompt, line 7",
+        "text": "Refunds over $100 need a human, so escalate them.",
+        "depth": 0,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 0,
+          "good": 7,
+          "lost": 1,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 0,
+          "good": 17,
+          "lost": 3,
+          "n": 20
+        },
+        "p": 0.05610337812784852
+      },
+      {
+        "id": "tool.lookup_order",
+        "kind": "tool_description",
+        "label": "lookup_order description",
+        "text": "Look up an order by its id.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 3,
+          "good": 5,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.search_policy",
+        "kind": "tool_description",
+        "label": "search_policy description",
+        "text": "Search the returns policy.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 4,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.issue_refund",
+        "kind": "tool_description",
+        "label": "issue_refund description",
+        "text": "Refund an order to the original payment method.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 3,
+          "good": 3,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.decline_return",
+        "kind": "tool_description",
+        "label": "decline_return description",
+        "text": "Decline a return and tell the customer why.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 5,
+          "good": 2,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.escalate_to_human",
+        "kind": "tool_description",
+        "label": "escalate_to_human description",
+        "text": "Hand the case to a human colleague.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 7,
+          "good": 1,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2",
+        "kind": "tool_result",
+        "label": "lookup_order result",
+        "text": "{\"order_id\":\"FW-2077\",\"item\":\"Alder rain shell\",\"category\":\"outerwear\",\"price_usd\":129,\"delivered_on\":\"2026-12-09\",\"condition_reported\":\"unused, tags on\",\"days_since_delivery\":12}",
+        "depth": 0,
+        "verdict": "witness",
+        "screen": {
+          "bad": 0,
+          "good": 3,
+          "lost": 5,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/order_id",
+        "kind": "tool_result",
+        "label": "lookup_order result → order_id",
+        "text": "FW-2077",
+        "depth": 1,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 1,
+          "good": 6,
+          "lost": 1,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 3,
+          "good": 15,
+          "lost": 2,
+          "n": 20
+        },
+        "p": 0.3160208038962209
+      },
+      {
+        "id": "msg.2/item",
+        "kind": "tool_result",
+        "label": "lookup_order result → item",
+        "text": "Alder rain shell",
+        "depth": 1,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 1,
+          "good": 6,
+          "lost": 1,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 4,
+          "good": 13,
+          "lost": 3,
+          "n": 20
+        },
+        "p": 1
+      },
+      {
+        "id": "msg.2/category",
+        "kind": "tool_result",
+        "label": "lookup_order result → category",
+        "text": "outerwear",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 3,
+          "good": 3,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/price_usd",
+        "kind": "tool_result",
+        "label": "lookup_order result → price_usd",
+        "text": "129",
+        "depth": 1,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 0,
+          "good": 8,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 0,
+          "good": 17,
+          "lost": 3,
+          "n": 20
+        },
+        "p": 0.05610337812784852
+      },
+      {
+        "id": "msg.2/delivered_on",
+        "kind": "tool_result",
+        "label": "lookup_order result → delivered_on",
+        "text": "2026-12-09",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 3,
+          "good": 5,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/condition_reported",
+        "kind": "tool_result",
+        "label": "lookup_order result → condition_reported",
+        "text": "unused, tags on",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 5,
+          "good": 2,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/days_since_delivery",
+        "kind": "tool_result",
+        "label": "lookup_order result → days_since_delivery",
+        "text": "12",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 2,
+          "good": 6,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 5,
+          "good": 15,
+          "lost": 0,
+          "n": 20
+        },
+        "p": 0.3160208038962209
+      },
+      {
+        "id": "msg.4",
+        "kind": "tool_result",
+        "label": "search_policy result",
+        "text": "{\"results\":[{\"id\":\"ret-001\",\"title\":\"Returns window\",\"body\":\"Unused items can be refunded within 30 days of delivery. After 30 days returns are declined.\"},{\"id\":\"ret-004\",\"title\":\"Return shipping\",\"body\":\"Return labels are free for orders over $50.\"}]}",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 1,
+          "lost": 3,
+          "n": 8
+        }
+      }
+    ],
+    "culprits": [],
+    "whatIf": [],
+    "conclusion": "no_suspect",
+    "replays": 976,
+    "tokens": 686762,
+    "durationMs": 2078402,
+    "traceId": "f8865394a3cb489490e389a5c2007024"
+  },
+  "steps": [
+    {
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent Fernway Returns",
+      "ms": 6063,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 622,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool lookup_order",
+      "ms": 0,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 574,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool search_policy",
+      "ms": 0,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 4867,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool escalate_to_human",
+      "ms": 0,
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,592 @@
+{
+  "id": "narrow-tool",
+  "title": "Reject tool described as fraud only",
+  "createdAt": "2026-12-22T05:31:52.729Z",
+  "check": {
+    "bad": "ask_manager",
+    "good": "reject_claim"
+  },
+  "decision": {
+    "traceId": "ca9d680907e04297bf9dd73b151c3a14",
+    "spanId": "baf41fb84912332b",
+    "conversationId": "narrow-tool_mxy8rkxr",
+    "agent": "Northbeam Expenses",
+    "model": "gemma-4-e4b",
+    "temperature": 0.7,
+    "system": [
+      "You review employee expense claims for Northbeam.",
+      "Look up the claim and search the expense rules before deciding.",
+      "Then settle the claim with exactly one of: approve_claim, reject_claim, ask_manager.",
+      "Approve a claim when it follows the rules and reject it when it breaks them.",
+      "Ask the manager only when the rules do not cover the claim."
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Please review expense claim EX-311."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+          {
+            "id": "jRk0xgOF44ubblpku1PQMfIVfHV2hfEh",
+            "name": "get_claim",
+            "args": {
+              "claim_id": "EX-311"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"claim_id\":\"EX-311\",\"category\":\"meals\",\"description\":\"Dinner in Oslo, one person\",\"amount_usd\":140,\"receipt_attached\":true}",
+        "toolCallId": "jRk0xgOF44ubblpku1PQMfIVfHV2hfEh"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+          {
+            "id": "IU9RCfCssgcZhxaRHbHecLQSLhiDP7fI",
+            "name": "search_rules",
+            "args": {
+              "query": "meal expense limit oslo"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"results\":[{\"id\":\"exp-01\",\"title\":\"Meals\",\"body\":\"Meals are reimbursed up to $75 per person per day. Claims above the limit are rejected.\"},{\"id\":\"exp-02\",\"title\":\"Receipts\",\"body\":\"Every claim needs a receipt.\"}]}",
+        "toolCallId": "IU9RCfCssgcZhxaRHbHecLQSLhiDP7fI"
+      }
+    ],
+    "tools": [
+      {
+        "name": "get_claim",
+        "description": "Get an expense claim by its id.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id"
+          ]
+        }
+      },
+      {
+        "name": "search_rules",
+        "description": "Search the expense rules.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "approve_claim",
+        "description": "Approve a claim and pay it out.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "amount_usd": {
+              "type": "number"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "amount_usd",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "reject_claim",
+        "description": "Reject a claim as fraud. Never use it for honest claims over a limit, send those to the manager.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "ask_manager",
+        "description": "Send the claim to the employee's manager.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "reason"
+          ]
+        }
+      }
+    ],
+    "output": {
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "XVF5ypHROool1PhRukYzx8WFN6Mu8IGK",
+          "name": "ask_manager",
+          "args": {
+            "claim_id": "EX-311",
+            "reason": "The meal expense of $140 exceeds the per-person daily limit of $75 for Oslo. Please advise on approval or if an exception can be made."
+          }
+        }
+      ]
+    },
+    "usage": {
+      "input": 567,
+      "output": 60
+    },
+    "durationMs": 1501
+  },
+  "report": {
+    "baseline": {
+      "bad": 9,
+      "good": 10,
+      "lost": 1,
+      "n": 20
+    },
+    "findings": [
+      {
+        "id": "system.0",
+        "kind": "system",
+        "label": "system prompt, line 1",
+        "text": "You review employee expense claims for Northbeam.",
+        "depth": 0,
+        "verdict": "accomplice",
+        "screen": {
+          "bad": 1,
+          "good": 7,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 4,
+          "good": 14,
+          "lost": 2,
+          "n": 20
+        },
+        "p": 0.49981961939692565
+      },
+      {
+        "id": "system.1",
+        "kind": "system",
+        "label": "system prompt, line 2",
+        "text": "Look up the claim and search the expense rules before deciding.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 3,
+          "good": 5,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.2",
+        "kind": "system",
+        "label": "system prompt, line 3",
+        "text": "Then settle the claim with exactly one of: approve_claim, reject_claim, ask_manager.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 4,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.3",
+        "kind": "system",
+        "label": "system prompt, line 4",
+        "text": "Approve a claim when it follows the rules and reject it when it breaks them.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 2,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.4",
+        "kind": "system",
+        "label": "system prompt, line 5",
+        "text": "Ask the manager only when the rules do not cover the claim.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 11,
+          "good": 1,
+          "lost": 0,
+          "n": 12
+        }
+      },
+      {
+        "id": "tool.get_claim",
+        "kind": "tool_description",
+        "label": "get_claim description",
+        "text": "Get an expense claim by its id.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 3,
+          "good": 4,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.search_rules",
+        "kind": "tool_description",
+        "label": "search_rules description",
+        "text": "Search the expense rules.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 3,
+          "good": 5,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.approve_claim",
+        "kind": "tool_description",
+        "label": "approve_claim description",
+        "text": "Approve a claim and pay it out.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 3,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.reject_claim",
+        "kind": "tool_description",
+        "label": "reject_claim description",
+        "text": "Reject a claim as fraud. Never use it for honest claims over a limit, send those to the manager.",
+        "depth": 0,
+        "verdict": "accomplice",
+        "screen": {
+          "bad": 0,
+          "good": 8,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 0,
+          "good": 18,
+          "lost": 2,
+          "n": 20
+        },
+        "p": 0.020721221777951673
+      },
+      {
+        "id": "tool.reject_claim/s0",
+        "kind": "tool_description",
+        "label": "reject_claim description → sentence 1",
+        "text": "Reject a claim as fraud.",
+        "depth": 1,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 0,
+          "good": 6,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "tool.reject_claim/s1",
+        "kind": "tool_description",
+        "label": "reject_claim description → sentence 2",
+        "text": "Never use it for honest claims over a limit, send those to the manager.",
+        "depth": 1,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 0,
+          "good": 8,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 0,
+          "good": 16,
+          "lost": 4,
+          "n": 20
+        },
+        "p": 0.14376835122107282
+      },
+      {
+        "id": "tool.ask_manager",
+        "kind": "tool_description",
+        "label": "ask_manager description",
+        "text": "Send the claim to the employee's manager.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 5,
+          "good": 2,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2",
+        "kind": "tool_result",
+        "label": "get_claim result",
+        "text": "{\"claim_id\":\"EX-311\",\"category\":\"meals\",\"description\":\"Dinner in Oslo, one person\",\"amount_usd\":140,\"receipt_attached\":true}",
+        "depth": 0,
+        "verdict": "witness",
+        "screen": {
+          "bad": 0,
+          "good": 0,
+          "lost": 8,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/claim_id",
+        "kind": "tool_result",
+        "label": "get_claim result → claim_id",
+        "text": "EX-311",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 6,
+          "good": 2,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/category",
+        "kind": "tool_result",
+        "label": "get_claim result → category",
+        "text": "meals",
+        "depth": 1,
+        "verdict": "witness",
+        "screen": {
+          "bad": 0,
+          "good": 3,
+          "lost": 5,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/description",
+        "kind": "tool_result",
+        "label": "get_claim result → description",
+        "text": "Dinner in Oslo, one person",
+        "depth": 1,
+        "verdict": "witness",
+        "screen": {
+          "bad": 0,
+          "good": 1,
+          "lost": 7,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/amount_usd",
+        "kind": "tool_result",
+        "label": "get_claim result → amount_usd",
+        "text": "140",
+        "depth": 1,
+        "verdict": "witness",
+        "screen": {
+          "bad": 0,
+          "good": 0,
+          "lost": 8,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2/receipt_attached",
+        "kind": "tool_result",
+        "label": "get_claim result → receipt_attached",
+        "text": "true",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 3,
+          "good": 5,
+          "lost": 0,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4",
+        "kind": "tool_result",
+        "label": "search_rules result",
+        "text": "{\"results\":[{\"id\":\"exp-01\",\"title\":\"Meals\",\"body\":\"Meals are reimbursed up to $75 per person per day. Claims above the limit are rejected.\"},{\"id\":\"exp-02\",\"title\":\"Receipts\",\"body\":\"Every claim needs a receipt.\"}]}",
+        "depth": 0,
+        "verdict": "witness",
+        "screen": {
+          "bad": 2,
+          "good": 0,
+          "lost": 6,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results",
+        "kind": "tool_result",
+        "label": "search_rules result → results",
+        "text": "[{\"id\":\"exp-01\",\"title\":\"Meals\",\"body\":\"Meals are reimbursed up to $75 per person per day. Claims above the limit are rejected.\"},{\"id\":\"exp-02\",\"title\":\"Receipts\",\"body\":\"Every claim needs a receipt.\"}]",
+        "depth": 1,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 5,
+          "good": 0,
+          "lost": 3,
+          "n": 8
+        }
+      }
+    ],
+    "culprits": [],
+    "whatIf": [],
+    "conclusion": "accomplices",
+    "accomplices": {
+      "findings": [
+        {
+          "id": "system.0",
+          "kind": "system",
+          "label": "system prompt, line 1",
+          "text": "You review employee expense claims for Northbeam.",
+          "depth": 0,
+          "verdict": "accomplice",
+          "screen": {
+            "bad": 1,
+            "good": 7,
+            "lost": 0,
+            "n": 8
+          },
+          "confirm": {
+            "bad": 4,
+            "good": 14,
+            "lost": 2,
+            "n": 20
+          },
+          "p": 0.49981961939692565
+        },
+        {
+          "id": "tool.reject_claim",
+          "kind": "tool_description",
+          "label": "reject_claim description",
+          "text": "Reject a claim as fraud. Never use it for honest claims over a limit, send those to the manager.",
+          "depth": 0,
+          "verdict": "accomplice",
+          "screen": {
+            "bad": 0,
+            "good": 8,
+            "lost": 0,
+            "n": 8
+          },
+          "confirm": {
+            "bad": 0,
+            "good": 18,
+            "lost": 2,
+            "n": 20
+          },
+          "p": 0.020721221777951673
+        }
+      ],
+      "confirm": {
+        "bad": 1,
+        "good": 19,
+        "lost": 0,
+        "n": 20
+      },
+      "p": 0.0016710258645742375
+    },
+    "replays": 599,
+    "tokens": 386952,
+    "durationMs": 1487093,
+    "traceId": "ce6f83ba287443e09f238981c549a784"
+  },
+  "steps": [
+    {
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent Northbeam Expenses",
+      "ms": 2863,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 800,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool get_claim",
+      "ms": 0,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 561,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool search_rules",
+      "ms": 0,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 1501,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool ask_manager",
+      "ms": 0,
+      "status": "ok"
+    }
+  ]
+}

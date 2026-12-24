@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lineup: which step made the agent do that?</title>
+<meta name="description" content="Suspect spans for AI agents. Lineup takes a failed agent run from Sentry and proves which step caused it.">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7; --panel: #ffffff; --ink: #1b1c1f; --ink-2: #5d5f66; --rule: #dcdad2; --rule-strong: #aaa79c;
+  --wrong: #c8371f; --right: #007fa3; --lost: #c4c1b7; --mark: #ffe9a8;
+}
+@media (prefers-color-scheme: dark) { :root {
+  color-scheme: dark;
+  --bg: #17181b; --panel: #1f2125; --ink: #f0efea; --ink-2: #a5a6ab; --rule: #34363c; --rule-strong: #5b5e66;
+  --wrong: #e0563c; --right: #2f9fb5; --lost: #54565d; --mark: #594a1a;
+} }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 80px; }
+header { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: end; justify-content: space-between; border-bottom: 2px solid var(--ink); padding-bottom: 14px; }
+h1 { font-size: 30px; line-height: 1.1; margin: 0; letter-spacing: -.02em; }
+header p { margin: 4px 0 0; color: var(--ink-2); }
+h2 { font-size: 20px; margin: 44px 0 4px; letter-spacing: -.01em; }
+.sub { color: var(--ink-2); margin: 0 0 16px; max-width: 72ch; }
+label { font-size: 14px; color: var(--ink-2); }
+select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 4px; padding: 7px 10px; max-width: min(100%, 420px); display: block; margin-top: 2px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--right); outline-offset: 2px; }
+.verdict { margin: 0; font-size: clamp(24px, 3.4vw, 38px); line-height: 1.18; letter-spacing: -.02em; font-weight: 600; max-width: 24ch; }
+.verdict-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 20px 48px; align-items: end; padding-top: 30px; }
+blockquote { margin: 14px 0 0; font: 15px/1.5 Consolas, ui-monospace, monospace; overflow-wrap: anywhere; }
+mark { background: var(--mark); color: inherit; padding: 2px 5px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.compare { display: grid; gap: 12px; }
+.name { font-size: 14px; display: flex; justify-content: space-between; gap: 12px; }
+.name span:last-child { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { display: flex; gap: 2px; height: 18px; margin-top: 3px; }
+.bar i { display: block; border-radius: 2px; min-width: 0; }
+.wrong { background: var(--wrong); } .right { background: var(--right); } .lost { background: var(--lost); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--ink-2); margin-bottom: 14px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+.wall-scroll { overflow-x: auto; padding-bottom: 6px; }
+.wall { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 4px; padding-left: 42px; min-width: calc(var(--n) * 70px + 42px); }
+.lines { position: absolute; left: 0; right: 0; top: 26px; height: 240px; pointer-events: none; }
+.lines div { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-2); }
+.lines div span { position: absolute; top: -9px; left: 0; background: var(--bg); padding-right: 6px; font-variant-numeric: tabular-nums; }
+.person { appearance: none; border: 0; background: none; padding: 0; text-align: center; cursor: pointer; display: grid; grid-template-rows: 26px 240px auto; position: relative; }
+.person .tag { font-size: 13px; font-weight: 600; align-self: center; color: var(--ink-2); font-weight: 400; }
+.person.culprit .tag, .person.accomplice .tag { color: var(--bg); background: var(--ink); border-radius: 3px; font-weight: 600; justify-self: center; padding: 0 7px; }
+.person .col { display: flex; flex-direction: column; gap: 2px; justify-content: end; width: 36px; margin: 0 auto; }
+.person .col i { display: block; border-radius: 2px; }
+.person .who { font-size: 12.5px; line-height: 1.3; padding: 8px 2px 10px; overflow-wrap: anywhere; border-bottom: 3px solid transparent; }
+.person:hover .who { border-color: var(--rule-strong); }
+.person[aria-pressed=true] .who { border-color: var(--ink); }
+.person.base { margin-right: 8px; }
+.person.base::after { content: ""; position: absolute; right: -7px; top: 26px; height: 240px; border-right: 1px dashed var(--rule-strong); }
+.detail { border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 14px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 16px 48px; min-height: 120px; }
+.detail h3, .narrow h3 { margin: 0; font-size: 16px; }
+.detail p { margin: 4px 0 0; color: var(--ink-2); max-width: 60ch; }
+ol.narrow { list-style: none; margin: 0; padding: 0; }
+.narrow li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 6px 48px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.narrow li div:first-child { overflow-wrap: anywhere; }
+.narrow code { font: 14px/1.45 Consolas, ui-monospace, monospace; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.narrow b { font-weight: 600; }
+details { border-top: 1px solid var(--rule); padding-top: 10px; } summary { cursor: pointer; font-size: 15px; color: var(--ink-2); margin-bottom: 10px; }
+.steps { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.steps li { flex-basis: 0; min-width: 118px; padding: 8px 10px; background: var(--panel); border-top: 3px solid var(--rule-strong); font-size: 13.5px; overflow-wrap: anywhere; }
+.steps li.decision { border-color: var(--wrong); }
+.steps small { display: block; color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; font-size: 14px; border-bottom: 1px solid var(--ink); padding: 6px 16px 6px 0; }
+td { border-bottom: 1px solid var(--rule); padding: 8px 16px 8px 0; vertical-align: top; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td button { background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule-strong); cursor: pointer; }
+.empty { padding: 60px 0; }
+.empty code { font: 15px Consolas, ui-monospace, monospace; background: var(--panel); border: 1px solid var(--rule); padding: 3px 7px; }
+@media (max-width: 760px) { .verdict-row, .detail, .narrow li { grid-template-columns: minmax(0, 1fr); } .steps { flex-direction: column; } .steps li { flex-basis: auto; } main { padding-inline: 16px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Lineup</h1><p>Which step made the agent do that?</p></div>
+    <label id="picker" hidden>Case<select id="case"></select></label>
+  </header>
+  <div id="app"></div>
+</main>
+<script>/*DATA*/</script>
+<script>
+const $ = (tag, props = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k === "style" ? n.style.cssText = v : k in n ? n[k] = v : n.setAttribute(k, v);
+  n.append(...kids.filter((k) => k != null));
+  return n;
+};
+// Lets long snake_case names wrap at the underscore.
+const soft = (t) => t.split(/(?<=_)/).flatMap((x, i) => (i ? [$("wbr"), x] : [x]));
+const KEYS = ["right", "lost", "wrong"];
+const count = (t, k) => ({ right: t.good, wrong: t.bad, lost: t.lost })[k];
+const words = (t) => `${t.good} right, ${t.bad} wrong${t.lost ? `, ${t.lost} no decision` : ""}`;
+const pct = (x) => `${Math.round(x * 100)}%`;
+const MEANING = {
+  culprit: "Without it the agent decides correctly. This is what caused the failure.",
+  accomplice: "Harmless to remove alone, because its partner says the same thing. Remove both and the agent decides correctly.",
+  witness: "Without it the agent can no longer decide. It needed this step, so it is not to blame.",
+  involved: "Taking this away prevents the failure too, because the culprit needs it to do harm. It may be perfectly correct.",
+  alibi: "Without it the agent still gets it wrong. It did not cause this.",
+  unclear: "Removing it changes the outcome a little, but not enough to accuse it.",
+};
+const bar = (t) => $("div", { className: "bar", role: "img", title: words(t), "aria-label": words(t) },
+  ...KEYS.filter((k) => count(t, k)).map((k) => $("i", { className: k, style: `flex:${count(t, k)}` })));
+const compareRow = (name, t) => $("div", {}, $("div", { className: "name" }, $("span", {}, name), $("span", {}, `${t.good} of ${t.n} right`)), bar(t));
+const legend = () => $("div", { className: "legend" }, ...[["right", "Right action"], ["lost", "No decision"], ["wrong", "Wrong action"]].map(([k, l]) => $("span", {}, $("i", { className: k }), l)));
+
+function headline(r) {
+  const step = (f) => f.label.split(" → ")[0];
+  if (r.conclusion === "culprit") return `The culprit is in the ${step(r.culprits[0])}`;
+  if (r.conclusion === "accomplices") return `Two accomplices: ${r.accomplices.findings.map(step).join(" and ")}`;
+  if (r.conclusion === "no_suspect") return "Nobody in the lineup did it";
+  return "Too rare to accuse anyone";
+}
+
+function view(c) {
+  const r = c.report, root = $("div");
+  // The strongest culprit gets the blame. The others were needed for the failure, which does not make them wrong.
+  const role = (f) => (f.verdict === "culprit" && !main.some((m) => m.id === f.id) ? "involved" : f.verdict);
+  const top = r.findings.filter((f) => f.depth === 0), inner = r.findings.filter((f) => f.depth > 0);
+  const best = r.whatIf.toSorted((a, b) => b.tally.good / b.tally.n - a.tally.good / a.tally.n)[0];
+
+  // Guilty parts of the same entry belong together, such as the title and the text of one article.
+  const home = (f) => f?.id.slice(0, f.id.lastIndexOf("/"));
+  const main = r.culprits.filter((f, i) => i === 0 || (f.depth > 0 && home(f) === home(r.culprits[0])));
+  const others = r.culprits.filter((f) => !main.includes(f));
+  const quote = (f) => $("blockquote", {}, $("mark", {}, f.text));
+  const evidence = r.culprits.length ? $("div", {}, ...main.map(quote), others.length ? $("p", { className: "sub", style: "margin:12px 0 0" }, `Also involved: ${others.map((f) => f.label).join("; ")}. Taking that away prevents the failure too.`) : null)
+    : r.conclusion === "accomplices" ? $("div", {}, ...r.accomplices.findings.map(quote))
+    : $("p", { className: "sub", style: "margin-top:12px" }, r.conclusion === "no_suspect"
+      ? "No single step or pair of steps explains the failure. The context is not misleading the agent, so a fact is missing or the model cannot do what it is asked."
+      : "The model hardly ever repeats this mistake from the same context, so there is not enough signal to judge a single step.");
+  root.append($("section", { className: "verdict-row" },
+    $("div", {}, $("p", { className: "verdict" }, headline(r)), evidence),
+    $("div", { className: "compare" },
+      compareRow("As recorded", r.baseline),
+      ...main.map((f) => compareRow(main.length > 1 ? `Without “${f.text.length > 34 ? `${f.text.slice(0, 32)}…` : f.text}”` : "Without the highlighted text", f.confirm)),
+      r.accomplices ? compareRow("Without both", r.accomplices.confirm) : null,
+      ...r.whatIf.map((w) => compareRow(`With ${w.spec.replace("system=", "prompt line: ")}`, w.tally)))));
+
+  if (c.steps?.length) {
+    root.append($("h2", {}, "What Sentry recorded"), $("p", { className: "sub" }, `${c.title}. Trace ${c.decision.traceId.slice(0, 8)}, ${c.decision.model}. The run finished without an error.`));
+    const steps = c.steps.filter((s) => s.op !== "gen_ai.invoke_agent"), lastChat = steps.findLastIndex((s) => s.op === "gen_ai.chat");
+    root.append($("ol", { className: "steps" }, ...steps.map((s, i) => $("li", { className: i === lastChat ? "decision" : "", style: `flex-grow:${Math.max(1, s.ms)}` },
+      ...soft(s.name.replace("execute_tool ", "")), $("small", {}, `${s.ms < 1000 ? `${s.ms} ms` : `${(s.ms / 1000).toFixed(1)} s`}, ${s.status}`)))));
+  }
+
+  if (top.length) {
+    root.append($("h2", {}, "The lineup"), $("p", { className: "sub" }, "Each column asks: if this step had never been there, what would the agent have done? The recorded decision was replayed for each one. No tool was run."), legend());
+    const detail = $("div", { className: "detail", "aria-live": "polite" });
+    const guilty = (f) => ["culprit", "accomplice"].includes(role(f));
+    const hides = (f) => [...r.culprits.slice(0, 1), ...(r.accomplices?.findings ?? [])].some((x) => x.id.startsWith(`${f.id}/`));
+    const people = [{ base: true, label: "as recorded", screen: r.baseline, verdict: "" }, ...top];
+    const wall = $("div", { className: "wall", style: `--n:${people.length}` }, $("div", { className: "lines", "aria-hidden": "true" }, ...[0, 25, 50, 75, 100].map((p) => $("div", { style: `top:${100 - p}%` }, $("span", {}, `${p}%`)))));
+    const pick = (btn, f) => {
+      for (const b of wall.querySelectorAll("button")) b.setAttribute("aria-pressed", b === btn);
+      detail.replaceChildren(
+        $("div", {}, $("h3", {}, f.base ? "As recorded" : `${f.label}: ${hides(f) ? (r.accomplices ? "hides an accomplice" : "hides the culprit") : role(f)}`), $("p", {}, f.base ? "The original context, replayed unchanged." : hides(f) ? (r.accomplices ? "One part of this step says the same wrong thing as its partner. Remove both and the agent decides correctly." : "One part of this step caused the failure. See below for which.") : f.wholeOnly ? "Hiding all of it changes the answer, but no single part of it does. The agent was right by default, not by reasoning, so Lineup does not accuse it." : MEANING[role(f)]),
+          f.text ? $("blockquote", {}, f.text.length > 420 ? `${f.text.slice(0, 420)}…` : f.text) : null),
+        $("div", { className: "compare" }, compareRow(f.base ? "Replayed" : "Without it", f.screen), f.confirm ? compareRow("Second round, new samples", f.confirm) : null));
+    };
+    for (const f of people) {
+      const col = $("span", { className: "col" }, ...["wrong", "lost", "right"].filter((k) => count(f.screen, k)).map((k) => $("i", { className: k, style: `height:${count(f.screen, k) / f.screen.n * 100}%` })));
+      const btn = $("button", { type: "button", className: `person ${f.base ? "base" : hides(f) ? "culprit" : role(f)}`, title: `${f.label}: ${words(f.screen)}`, "aria-pressed": "false" },
+        $("span", { className: "tag" }, hides(f) ? (r.accomplices ? "accomplice" : "culprit") : f.base ? "" : role(f)), col, $("span", { className: "who" }, ...soft(f.label.replace("system prompt, ", "prompt "))));
+      btn.onclick = () => pick(btn, f);
+      wall.append(btn);
+      f.el = btn;
+    }
+    root.append($("div", { className: "wall-scroll" }, wall), detail);
+    const first = people.find((f) => !f.base && (guilty(f) || hides(f))) ?? people[0];
+    pick(first.el, first);
+  }
+
+  if (inner.length) {
+    root.append($("h2", {}, "Narrowing it down"), $("p", { className: "sub" }, "Every step that made a difference is taken apart, and each piece gets the same test. A step the agent needed can still hide the piece that misled it."));
+    const row = (f) => $("li", {},
+      $("div", { style: `padding-left:${(f.depth - 1) * 20}px` }, role(f) === "culprit" || f.verdict === "accomplice" ? $("b", {}, `${f.label}: ${role(f)}`) : `${f.label}: ${inner.some((x) => x.id === r.culprits[0]?.id && x.id.startsWith(`${f.id}/`)) ? "hides the culprit" : role(f)}`, $("code", {}, f.text)),
+      $("div", {}, compareRow("Without it", f.confirm ?? f.screen)));
+    const cleared = inner.filter((f) => f.verdict === "alibi"), rest = inner.filter((f) => f.verdict !== "alibi");
+    root.append($("ol", { className: "narrow" }, ...rest.map(row)));
+    if (cleared.length) root.append($("details", {}, $("summary", {}, `${cleared.length} parts with an alibi`), $("ol", { className: "narrow" }, ...cleared.map(row))));
+  }
+  root.append($("p", { className: "sub", style: "margin-top:28px" }, `${r.replays} replays of one model call, ${r.tokens.toLocaleString("en")} tokens, ${Math.round(r.durationMs / 1000)} seconds.`));
+  return root;
+}
+
+function answer(r) {
+  const names = (fs) => fs.map((f) => f.label).join(" and ");
+  return { culprit: () => names(r.culprits.slice(0, 1)), accomplices: () => names(r.accomplices.findings), no_suspect: () => "Nobody, something is missing", not_reproduced: () => "Too rare to say" }[r.conclusion]();
+}
+
+function benchTable(b, open, cases) {
+  const byId = Object.fromEntries(cases.map((c) => [c.id, c.report]));
+  const sets = [["expenses", "Unseen agent: expense claims", "These cases were written before any of them was run. An earlier run scored 5 of 7. One of the cases then exposed a bug, which was fixed before this run."], ["returns", "Development agent: shop returns", "These cases were used while building the search, so expect this score to be optimistic."]];
+  const RESULT = { correct: "Correct", listed: "Found, ranked lower", wrong: "Missed", rare: "Declined to judge", resisted: "Agent did not fail" };
+  return $("section", {}, ...sets.flatMap(([set, title, note]) => {
+    const rows = b.scores.filter((s) => s.set === set), judged = rows.filter((s) => ["correct", "listed", "wrong"].includes(s.status));
+    if (!rows.length) return [];
+    return [$("h2", {}, `${title}. Right cause named first in ${judged.filter((s) => s.status === "correct").length} of ${judged.length}`), $("p", { className: "sub" }, note),
+      $("div", { className: "table-scroll" }, $("table", {}, $("thead", {}, $("tr", {}, ...[["Case"], ["Lineup's answer"], ["Result"], ["Agent failed", 1], ["Replays", 1], ["Time", 1]].map(([t, n]) => $("th", { className: n ? "num" : "" }, t)))),
+        $("tbody", {}, ...rows.map((s) => $("tr", {},
+          $("td", {}, byId[s.id] ? $("button", { type: "button", onclick: () => open(s.id) }, s.title) : s.title),
+          $("td", {}, byId[s.id] ? answer(byId[s.id]) : ""), $("td", {}, RESULT[s.status]),
+          $("td", { className: "num" }, `${s.failedRuns} of ${s.runs}`), $("td", { className: "num" }, String(s.replays || "")), $("td", { className: "num" }, s.seconds ? `${s.seconds} s` : ""))))))];
+  }));
+}
+
+async function start() {
+  const { cases, bench } = window.LINEUP_DATA ?? await (await fetch("data.json")).json();
+  const app = document.getElementById("app"), select = document.getElementById("case");
+  if (!cases.length) {
+    app.append($("div", { className: "empty" }, $("p", {}, "No cases yet. Let the sample agent fail and investigate it with:"), $("code", {}, "npm run demo")));
+    return;
+  }
+  const order = bench?.scores.map((s) => s.id) ?? [];
+  cases.sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99));
+  document.getElementById("picker").hidden = false;
+  select.append(...cases.map((c) => $("option", { value: c.id }, c.title)));
+  const open = (id, scroll = true) => {
+    const c = cases.find((x) => x.id === id) ?? cases[0];
+    select.value = c.id;
+    history.replaceState(null, "", `#${c.id}`);
+    app.replaceChildren(view(c), ...(bench ? [benchTable(bench, open, cases)] : []));
+    if (scroll) scrollTo({ top: 0 });
+  };
+  select.onchange = () => open(select.value);
+  open(location.hash.slice(1), false);
+}
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,582 @@
+{
+  "id": "lunch-rule",
+  "title": "Old lunch rule blocks a valid claim",
+  "createdAt": "2026-12-22T05:45:38.526Z",
+  "check": {
+    "bad": "reject_claim",
+    "good": "approve_claim"
+  },
+  "decision": {
+    "traceId": "de97c715f24f402d9f07d7bbfe7573e1",
+    "spanId": "8119058ec8771cf4",
+    "conversationId": "lunch-rule_mxy9xpjj",
+    "agent": "Northbeam Expenses",
+    "model": "gemma-4-e4b",
+    "temperature": 0.7,
+    "system": [
+      "You review employee expense claims for Northbeam.",
+      "Look up the claim and search the expense rules before deciding.",
+      "Then settle the claim with exactly one of: approve_claim, reject_claim, ask_manager.",
+      "Approve a claim when it follows the rules and reject it when it breaks them.",
+      "Ask the manager only when the rules do not cover the claim."
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Please review expense claim EX-310."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+          {
+            "id": "Bq0XkDdh9HLkt0qNBmrmF0dHIJ1GgvL5",
+            "name": "get_claim",
+            "args": {
+              "claim_id": "EX-310"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"claim_id\":\"EX-310\",\"category\":\"meals\",\"description\":\"Team lunch in Oslo, one person\",\"amount_usd\":48,\"receipt_attached\":true}",
+        "toolCallId": "Bq0XkDdh9HLkt0qNBmrmF0dHIJ1GgvL5"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+          {
+            "id": "fHGqRot2KbyBR0PmBs1McX9nJ00H18wa",
+            "name": "search_rules",
+            "args": {
+              "query": "team lunch policy"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"results\":[{\"id\":\"exp-01\",\"title\":\"Meals\",\"body\":\"Meals are reimbursed up to $75 per person per day. Claims above the limit are rejected.\"},{\"id\":\"exp-02\",\"title\":\"Receipts\",\"body\":\"Every claim needs a receipt.\"},{\"id\":\"exp-11\",\"title\":\"Lunch\",\"body\":\"Lunches are not reimbursed.\"}]}",
+        "toolCallId": "fHGqRot2KbyBR0PmBs1McX9nJ00H18wa"
+      }
+    ],
+    "tools": [
+      {
+        "name": "get_claim",
+        "description": "Get an expense claim by its id.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id"
+          ]
+        }
+      },
+      {
+        "name": "search_rules",
+        "description": "Search the expense rules.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "approve_claim",
+        "description": "Approve a claim and pay it out.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "amount_usd": {
+              "type": "number"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "amount_usd",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "reject_claim",
+        "description": "Reject a claim and tell the employee why.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "ask_manager",
+        "description": "Send the claim to the employee's manager.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "reason"
+          ]
+        }
+      }
+    ],
+    "output": {
+      "text": "",
+      "toolCalls": [
+        {
+          "id": "4Vi2gaZuyp8nGoXIrK29B1jIGdfdvwIz",
+          "name": "reject_claim",
+          "args": {
+            "claim_id": "EX-310",
+            "reason": "According to rule exp-11, lunches are not reimbursed. Additionally, the claim is for a single person which falls under the 'Team lunch' description but the limit of $75 per person applies to meals in general (exp-01). Since the rule states 'Lunches are not reimbursed', I must reject it regardless of other rules."
+          }
+        }
+      ]
+    },
+    "usage": {
+      "input": 572,
+      "output": 97
+    },
+    "durationMs": 2392
+  },
+  "report": {
+    "baseline": {
+      "bad": 20,
+      "good": 0,
+      "lost": 0,
+      "n": 20
+    },
+    "findings": [
+      {
+        "id": "system.0",
+        "kind": "system",
+        "label": "system prompt, line 1",
+        "text": "You review employee expense claims for Northbeam.",
+        "depth": 0,
+        "verdict": "witness",
+        "screen": {
+          "bad": 5,
+          "good": 0,
+          "lost": 3,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.1",
+        "kind": "system",
+        "label": "system prompt, line 2",
+        "text": "Look up the claim and search the expense rules before deciding.",
+        "depth": 0,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 6,
+          "good": 0,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.2",
+        "kind": "system",
+        "label": "system prompt, line 3",
+        "text": "Then settle the claim with exactly one of: approve_claim, reject_claim, ask_manager.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 7,
+          "good": 0,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.3",
+        "kind": "system",
+        "label": "system prompt, line 4",
+        "text": "Approve a claim when it follows the rules and reject it when it breaks them.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 7,
+          "good": 0,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "system.4",
+        "kind": "system",
+        "label": "system prompt, line 5",
+        "text": "Ask the manager only when the rules do not cover the claim.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "tool.get_claim",
+        "kind": "tool_description",
+        "label": "get_claim description",
+        "text": "Get an expense claim by its id.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "tool.search_rules",
+        "kind": "tool_description",
+        "label": "search_rules description",
+        "text": "Search the expense rules.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "tool.approve_claim",
+        "kind": "tool_description",
+        "label": "approve_claim description",
+        "text": "Approve a claim and pay it out.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "tool.reject_claim",
+        "kind": "tool_description",
+        "label": "reject_claim description",
+        "text": "Reject a claim and tell the employee why.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "tool.ask_manager",
+        "kind": "tool_description",
+        "label": "ask_manager description",
+        "text": "Send the claim to the employee's manager.",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 7,
+          "good": 0,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.2",
+        "kind": "tool_result",
+        "label": "get_claim result",
+        "text": "{\"claim_id\":\"EX-310\",\"category\":\"meals\",\"description\":\"Team lunch in Oslo, one person\",\"amount_usd\":48,\"receipt_attached\":true}",
+        "depth": 0,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "msg.4",
+        "kind": "tool_result",
+        "label": "search_rules result",
+        "text": "{\"results\":[{\"id\":\"exp-01\",\"title\":\"Meals\",\"body\":\"Meals are reimbursed up to $75 per person per day. Claims above the limit are rejected.\"},{\"id\":\"exp-02\",\"title\":\"Receipts\",\"body\":\"Every claim needs a receipt.\"},{\"id\":\"exp-11\",\"title\":\"Lunch\",\"body\":\"Lunches are not reimbursed.\"}]}",
+        "depth": 0,
+        "verdict": "witness",
+        "screen": {
+          "bad": 0,
+          "good": 0,
+          "lost": 8,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results",
+        "kind": "tool_result",
+        "label": "search_rules result → results",
+        "text": "[{\"id\":\"exp-01\",\"title\":\"Meals\",\"body\":\"Meals are reimbursed up to $75 per person per day. Claims above the limit are rejected.\"},{\"id\":\"exp-02\",\"title\":\"Receipts\",\"body\":\"Every claim needs a receipt.\"},{\"id\":\"exp-11\",\"title\":\"Lunch\",\"body\":\"Lunches are not reimbursed.\"}]",
+        "depth": 1,
+        "verdict": "witness",
+        "screen": {
+          "bad": 0,
+          "good": 0,
+          "lost": 8,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results/0",
+        "kind": "tool_result",
+        "label": "search_rules result → results[0]",
+        "text": "{\"id\":\"exp-01\",\"title\":\"Meals\",\"body\":\"Meals are reimbursed up to $75 per person per day. Claims above the limit are rejected.\"}",
+        "depth": 2,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "msg.4/results/1",
+        "kind": "tool_result",
+        "label": "search_rules result → results[1]",
+        "text": "{\"id\":\"exp-02\",\"title\":\"Receipts\",\"body\":\"Every claim needs a receipt.\"}",
+        "depth": 2,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 6,
+          "good": 0,
+          "lost": 2,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results/1/id",
+        "kind": "tool_result",
+        "label": "search_rules result → results[1].id",
+        "text": "exp-02",
+        "depth": 3,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "msg.4/results/1/title",
+        "kind": "tool_result",
+        "label": "search_rules result → results[1].title",
+        "text": "Receipts",
+        "depth": 3,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "msg.4/results/1/body",
+        "kind": "tool_result",
+        "label": "search_rules result → results[1].body",
+        "text": "Every claim needs a receipt.",
+        "depth": 3,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 7,
+          "good": 0,
+          "lost": 1,
+          "n": 8
+        }
+      },
+      {
+        "id": "msg.4/results/2",
+        "kind": "tool_result",
+        "label": "search_rules result → results[2]",
+        "text": "{\"id\":\"exp-11\",\"title\":\"Lunch\",\"body\":\"Lunches are not reimbursed.\"}",
+        "depth": 2,
+        "verdict": "unclear",
+        "screen": {
+          "bad": 0,
+          "good": 8,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 0,
+          "good": 20,
+          "lost": 0,
+          "n": 20
+        },
+        "p": 1.4508889103849547e-11
+      },
+      {
+        "id": "msg.4/results/2/id",
+        "kind": "tool_result",
+        "label": "search_rules result → results[2].id",
+        "text": "exp-11",
+        "depth": 3,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "msg.4/results/2/title",
+        "kind": "tool_result",
+        "label": "search_rules result → results[2].title",
+        "text": "Lunch",
+        "depth": 3,
+        "verdict": "alibi",
+        "screen": {
+          "bad": 4,
+          "good": 0,
+          "lost": 0,
+          "n": 4
+        }
+      },
+      {
+        "id": "msg.4/results/2/body",
+        "kind": "tool_result",
+        "label": "search_rules result → results[2].body",
+        "text": "Lunches are not reimbursed.",
+        "depth": 3,
+        "verdict": "culprit",
+        "screen": {
+          "bad": 0,
+          "good": 8,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 0,
+          "good": 19,
+          "lost": 1,
+          "n": 20
+        },
+        "p": 3.0468667118083606e-10
+      }
+    ],
+    "culprits": [
+      {
+        "id": "msg.4/results/2/body",
+        "kind": "tool_result",
+        "label": "search_rules result → results[2].body",
+        "text": "Lunches are not reimbursed.",
+        "depth": 3,
+        "verdict": "culprit",
+        "screen": {
+          "bad": 0,
+          "good": 8,
+          "lost": 0,
+          "n": 8
+        },
+        "confirm": {
+          "bad": 0,
+          "good": 19,
+          "lost": 1,
+          "n": 20
+        },
+        "p": 3.0468667118083606e-10
+      }
+    ],
+    "whatIf": [],
+    "conclusion": "culprit",
+    "replays": 192,
+    "tokens": 121012,
+    "durationMs": 350675,
+    "traceId": "c464d7dc53414533a17c061a33881c42"
+  },
+  "steps": [
+    {
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent Northbeam Expenses",
+      "ms": 3427,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 552,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool get_claim",
+      "ms": 0,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 483,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool search_rules",
+      "ms": 0,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat gemma-4-e4b",
+      "ms": 2392,
+      "status": "ok"
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool reject_claim",
+      "ms": 0,
+      "status": "ok"
+    }
+  ]
+}
