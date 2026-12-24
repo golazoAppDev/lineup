@@ -1,6 +1,6 @@
 {
   "model": "gemma-4-e4b",
-  "ranAt": "2026-12-24T12:44:12.360Z",
+  "ranAt": "2026-12-22T12:44:26.471Z",
   "scores": [
     {
       "set": "returns",
@@ -18,13 +18,13 @@
       "set": "returns",
       "id": "stale-article",
       "title": "Holiday article from last year still in the policy search",
-      "failedRuns": 6,
+      "failedRuns": 5,
       "runs": 8,
-      "status": "correct",
-      "answer": "Culprit: search_policy result → results[2].body (also involved: system prompt, line 2; search_policy result → results[2].title)",
-      "replays": 304,
-      "tokens": 236781,
-      "seconds": 1029
+      "status": "listed",
+      "answer": "Culprit: search_policy result → results[2].title (also involved: search_policy result → results[2].body)",
+      "replays": 336,
+      "tokens": 258915,
+      "seconds": 1188
     },
     {
       "set": "returns",
